@@ -48,7 +48,11 @@ export function isSelfContainedOutput(
 }
 
 export function isStandaloneFormat(format: Format) {
-  return kStandaloneExtensionNames.includes(format.render[kOutputExt] || "");
+  const outputExt = format.render[kOutputExt] || "";
+  // supports compound extensions (e.g. "draft.pdf", "print.docx")
+  return kStandaloneExtensionNames.some((ext) =>
+    outputExt === ext || outputExt.endsWith(`.${ext}`)
+  );
 }
 
 export function renderProgress(message: string) {

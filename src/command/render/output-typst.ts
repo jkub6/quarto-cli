@@ -31,8 +31,9 @@ import { ProjectContext } from "../../project/types.ts";
 export function useTypstPdfOutputRecipe(
   format: Format,
 ) {
+  const outputExt = format.render[kOutputExt];
   return format.pandoc.to === "typst" &&
-    format.render[kOutputExt] === "pdf";
+    (outputExt === "pdf" || outputExt?.endsWith(".pdf"));
 }
 
 export function typstPdfOutputRecipe(

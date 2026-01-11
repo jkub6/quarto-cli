@@ -155,7 +155,9 @@ export function useContextPdfOutputRecipe(
   flags?: RenderFlags,
 ) {
   const kContextPdfEngine = "context";
-  if (format.pandoc.to === "pdf" && format.render[kOutputExt] === "pdf") {
+  const outputExt = format.render[kOutputExt];
+  if (format.pandoc.to === "pdf" &&
+    (outputExt === "pdf" || outputExt?.endsWith(".pdf"))) {
     const engine = pdfEngine(format.pandoc, format.render, flags);
     return engine.pdfEngine === kContextPdfEngine;
   } else {

@@ -8,7 +8,6 @@ import { kOutputExt, kOutputFile, kServer } from "../config/constants.ts";
 import { Format, Metadata } from "../config/types.ts";
 import { kJupyterEngine, kKnitrEngine } from "../execute/types.ts";
 import { dirAndStem } from "./path.ts";
-import { extname } from "../deno_ral/path.ts";
 
 export function inputFilesDir(input: string) {
   const [_, stem] = dirAndStem(input);
@@ -48,21 +47,10 @@ export function formatOutputFile(format: Format) {
   let outputFile = format.pandoc[kOutputFile];
   if (outputFile) {
     if (format.render[kOutputExt]) {
-      // Don't append the output extension if the same output
-      // extension is already present. If you update this logic,
-      // be sure to contemplate files with names like:
-      // file.name.ipynb
-      // which should result in an output file like:
-      // file.name.html
-      const existingExtension = extname(outputFile);
-
-      // If there the output file has no extension, or already has this
-      // extension, don't append it, otherwise add it.
-      if (
-        !existingExtension ||
-        existingExtension.substring(1) !== format.render[kOutputExt]
-      ) {
-        outputFile = `${outputFile}.${format.render[kOutputExt]}`;
+      // use endsWith to handle compound extensions (e.g. "onepage.html")
+      const expectedSuffix = `.${format.render[kOutputExt]}`;
+      if (!outputFile.endsWith(expectedSuffix)) {
+        outputFile = `${outputFile}${expectedSuffix}`;
       }
     }
   }

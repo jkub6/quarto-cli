@@ -38,8 +38,9 @@ export function useQuartoLatexmk(
     return false;
   }
 
-  // if we are creating pdf output
-  if (["beamer", "pdf"].includes(to || "") && ext === "pdf") {
+  // if we are creating pdf output (supports compound extensions like "draft.pdf")
+  if (["beamer", "pdf"].includes(to || "") &&
+    (ext === "pdf" || ext.endsWith(".pdf"))) {
     const engine = pdfEngine(format.pandoc, format.render, flags);
     return isLatexPdfEngine(engine);
   }
