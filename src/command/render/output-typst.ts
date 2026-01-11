@@ -46,7 +46,11 @@ export function typstPdfOutputRecipe(
   // calculate output and args for pandoc (this is an intermediate file
   // which we will then compile to a pdf and rename to .typ)
   const [inputDir, inputStem] = dirAndStem(input);
-  const output = inputStem + ".typ";
+  const outputExt = format.render[kOutputExt];
+  let output = inputStem + ".typ";
+  if (outputExt && outputExt !== "pdf" && outputExt.endsWith(".pdf")) {
+    output = inputStem + "." + outputExt.slice(0, -4) + ".typ";
+  }
   let args = options.pandocArgs || [];
   const pandoc = { ...format.pandoc };
   if (options.flags?.output) {
@@ -63,7 +67,7 @@ export function typstPdfOutputRecipe(
 
     // run typst
     await validateRequiredTypstVersion();
-    const pdfOutput = join(inputDir, inputStem + ".pdf");
+    const pdfOutput = join(inputDir, defaultPdfOutput);
     const typstOptions: TypstCompileOptions = {
       quiet: options.flags?.quiet,
       fontPaths: asArray(format.metadata?.[kFontPaths]) as string[],
@@ -108,11 +112,15 @@ export function typstPdfOutputRecipe(
     }
   };
 
+  const defaultPdfOutput = outputExt && outputExt !== "pdf"
+    ? inputStem + "." + outputExt
+    : inputStem + ".pdf";
+
   const pdfOutput = finalOutput
     ? finalOutput === kStdOut
       ? undefined
       : normalizeOutputPath(input, finalOutput)
-    : normalizeOutputPath(input, join(inputDir, inputStem + ".pdf"));
+    : normalizeOutputPath(input, join(inputDir, defaultPdfOutput));
 
   // return recipe
   const recipe: OutputRecipe = {

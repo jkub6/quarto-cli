@@ -61,6 +61,14 @@ export function texToPdfOutputRecipe(
     }`;
   }
 
+  // also include output extension base if it's a compound pdf extension
+  // to avoid overwriting files when multiple pdf formats are used
+  const outputExt = format.render[kOutputExt];
+  if (outputExt && outputExt !== "pdf" && outputExt.endsWith(".pdf")) {
+    const extBase = outputExt.slice(0, -4);
+    fixupInputName = `${fixupInputName}-${extBase}`;
+  }
+
   const texStem = texSafeFilename(`${inputStem}${fixupInputName}`);
 
   // calculate output and args for pandoc (this is an intermediate file
